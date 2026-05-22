@@ -13,6 +13,25 @@ const service = axios.create({
 // 请求拦截器
 service.interceptors.request.use(
   config => {
+    // 自动添加用户信息头
+    try {
+      const userInfoStr = localStorage.getItem('user_info')
+      if (userInfoStr) {
+        const userInfo = JSON.parse(userInfoStr)
+        if (userInfo.id) {
+          config.headers['X-User-Id'] = userInfo.id
+        }
+        if (userInfo.role) {
+          config.headers['X-User-Role'] = userInfo.role
+        }
+        if (userInfo.realName) {
+          // 中文需要编码，否则 XMLHttpRequest 报错
+          config.headers['X-User-Name'] = encodeURIComponent(userInfo.realName)
+        }
+      }
+    } catch (e) {
+      console.error('读取用户信息失败', e)
+    }
     return config
   },
   error => {

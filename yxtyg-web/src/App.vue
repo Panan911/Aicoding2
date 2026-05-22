@@ -2,7 +2,7 @@
   <div id="app">
     <el-container style="height: 100vh">
       <!-- 侧边栏 -->
-      <el-aside width="200px" style="background-color: #304156" overflow-y="hidden">
+      <el-aside width="200px" style="background-color: #304156; position: relative" overflow-y="hidden">
         <div class="logo">
           <span>一线体验官</span>
         </div>
@@ -13,6 +13,18 @@
           active-text-color="#409EFF"
           router
         >
+
+          <!-- 需求管理（新） -->
+          <el-menu-item index="/requirement">
+            <i class="el-icon-document-copy"></i>
+            <span>需求管理</span>
+          </el-menu-item>
+
+          <!-- 用户管理（仅系统管理员） -->
+          <el-menu-item index="/user-management" v-if="currentUserRole === 'SYSTEM_ADMIN'">
+            <i class="el-icon-setting"></i>
+            <span>用户管理</span>
+          </el-menu-item>
 
           <!-- 智能分单 -->
           <el-submenu index="smart">
@@ -86,6 +98,14 @@
             </el-menu-item>
           </el-submenu>
         </el-menu>
+
+        <!-- 底部用户信息 -->
+        <div class="sidebar-footer">
+          <div class="user-info" v-if="currentUser">
+            <span class="user-name">{{ currentUser.realName }}</span>
+            <el-button type="text" class="logout-btn" @click="handleLogout">退出</el-button>
+          </div>
+        </div>
       </el-aside>
 
       <!-- 主内容区 -->
@@ -101,9 +121,46 @@
 <script>
 export default {
   name: 'App',
+  data() {
+    return {
+      currentUser: null,
+      currentUserRole: ''
+    }
+  },
   computed: {
     activeMenu() {
       return this.$route.path
+    }
+  },
+  created() {
+    this.loadUserInfo()
+  },
+  watch: {
+    '$route'() {
+      this.loadUserInfo()
+    }
+  },
+  methods: {
+    loadUserInfo() {
+      try {
+        const userInfoStr = localStorage.getItem('user_info')
+        if (userInfoStr) {
+          this.currentUser = JSON.parse(userInfoStr)
+          this.currentUserRole = this.currentUser.role || ''
+        } else {
+          this.currentUser = null
+          this.currentUserRole = ''
+        }
+      } catch (e) {
+        this.currentUser = null
+        this.currentUserRole = ''
+      }
+    },
+    handleLogout() {
+      localStorage.removeItem('user_info')
+      this.currentUser = null
+      this.currentUserRole = ''
+      this.$router.push('/login')
     }
   }
 }
@@ -134,6 +191,17 @@ export default {
   border-right: none !important;
 }
 
+.el-aside {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.el-aside .el-menu {
+  flex: 1;
+  overflow-y: auto;
+}
+
 .el-menu-item {
   text-align: left;
 }
@@ -149,5 +217,38 @@ export default {
 .el-submenu .el-menu-item {
   padding-left: 50px !important;
   min-width: auto;
+}
+
+.sidebar-footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  border-top: 1px solid #1f2d3d;
+  padding: 10px 0;
+}
+
+.user-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+  color: #bfcbd9;
+  font-size: 13px;
+}
+
+.user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 120px;
+}
+
+.logout-btn {
+  color: #bfcbd9 !important;
+  font-size: 12px;
+}
+
+.logout-btn:hover {
+  color: #409EFF !important;
 }
 </style>
