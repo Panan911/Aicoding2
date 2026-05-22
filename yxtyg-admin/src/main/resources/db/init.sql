@@ -254,6 +254,78 @@ INSERT INTO t_agent_config (agent_code, agent_name, description, temperature, to
 '{content}', 2048),
 
 -- =============================================
+-- 11. 用户表（需求管理系统）
+-- =============================================
+DROP TABLE IF EXISTS t_user;
+CREATE TABLE t_user (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    username VARCHAR(50) NOT NULL COMMENT '用户名（登录账号）',
+    password VARCHAR(100) NOT NULL COMMENT '密码',
+    real_name VARCHAR(50) NOT NULL COMMENT '真实姓名',
+    role VARCHAR(20) NOT NULL COMMENT '角色：PRODUCT_MANAGER产品经理, DEVELOP_ADMIN开发管理员, SYSTEM_ADMIN系统管理员',
+    phone VARCHAR(20) DEFAULT NULL COMMENT '手机号',
+    email VARCHAR(100) DEFAULT NULL COMMENT '邮箱',
+    status TINYINT DEFAULT 1 COMMENT '状态：0-禁用,1-启用',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_username (username),
+    KEY idx_role (role),
+    KEY idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+
+-- =============================================
+-- 12. 需求信息表
+-- =============================================
+DROP TABLE IF EXISTS t_requirement;
+CREATE TABLE t_requirement (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    name VARCHAR(200) NOT NULL COMMENT '需求名称',
+    description TEXT COMMENT '需求描述',
+    product_manager_id BIGINT DEFAULT NULL COMMENT '产品经理ID',
+    product_manager_name VARCHAR(50) DEFAULT NULL COMMENT '产品经理姓名（冗余）',
+    system_name VARCHAR(100) DEFAULT NULL COMMENT '归属系统',
+    initial_workload DECIMAL(10,2) DEFAULT NULL COMMENT '初核工作量（人天）',
+    initial_amount DECIMAL(10,2) DEFAULT NULL COMMENT '初核金额（元）',
+    final_workload DECIMAL(10,2) DEFAULT NULL COMMENT '最终核定工作量（人天）',
+    reduced_workload DECIMAL(10,2) DEFAULT NULL COMMENT '核减工作量（人天），系统自动计算',
+    status VARCHAR(20) DEFAULT '待填写' COMMENT '需求状态：待填写、已填写、已核定',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    KEY idx_product_manager_id (product_manager_id),
+    KEY idx_status (status),
+    KEY idx_system_name (system_name),
+    KEY idx_create_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='需求信息表';
+
+-- =============================================
+-- 13. 催办记录表
+-- =============================================
+DROP TABLE IF EXISTS t_urge_record;
+CREATE TABLE t_urge_record (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    requirement_id BIGINT NOT NULL COMMENT '需求ID',
+    operator_id BIGINT NOT NULL COMMENT '催办人（开发管理员）ID',
+    operator_name VARCHAR(50) DEFAULT NULL COMMENT '催办人姓名',
+    content VARCHAR(500) DEFAULT NULL COMMENT '催办内容',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    KEY idx_requirement_id (requirement_id),
+    KEY idx_operator_id (operator_id),
+    KEY idx_create_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='催办记录表';
+
+-- =============================================
+-- 初始化用户数据（需求管理系统）
+-- =============================================
+INSERT INTO t_user (username, password, real_name, role, phone, email, status) VALUES
+('admin', '123456', '系统管理员', 'SYSTEM_ADMIN', '13800000000', 'admin@yxtyg.com', 1),
+('devadmin', '123456', '开发管理员', 'DEVELOP_ADMIN', '13800000001', 'dev@yxtyg.com', 1),
+('pm1', '123456', '产品经理张三', 'PRODUCT_MANAGER', '13800000002', 'pm1@yxtyg.com', 1),
+('pm2', '123456', '产品经理李四', 'PRODUCT_MANAGER', '13800000003', 'pm2@yxtyg.com', 1);
+
+-- =============================================
 -- MySQL 配置建议
 -- =============================================
 

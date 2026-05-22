@@ -4,6 +4,9 @@
 .vscode/
 
 logs/
+*.log
+*.err
+test_screenshots/
 
 yxtyg-admin/target/
 yxtyg-web/node_modules/
